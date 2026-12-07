@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Gallery } from "./gallery/Gallery";
 import { motion, useReducedMotion } from "motion/react";
 import { Sparkline } from "./charts/Sparkline";
 import { ComparisonChart } from "./charts/ComparisonChart";
@@ -70,6 +71,7 @@ export default function App() {
         <div className="note"><strong>Data integrity</strong><p>Recorded values are never changed by animation. Straight lines connect available samples; no synthetic measurements are created. The time viewport can ease for 240 ms; critical and missing readings snap immediately. Statistical bar geometry is decorative; labels and tables show actual values.</p></div>
       </article>
     </section>
+    <Gallery animated={animated} />
     <footer><span>D3 · Motion · React · TypeScript</span><span>SVG rendering / Local simulation</span></footer>
   </main>;
 }

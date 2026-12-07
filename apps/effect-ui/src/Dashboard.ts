@@ -5,6 +5,8 @@ import { CHANNELS, LIMIT, appendSample, seedSamples, simulateSample, summarize, 
 import type { SampleKind } from "./data/model";
 import { SampleSchema, RangeSchema, ModeSchema, ChannelSchema } from "./schemas";
 import { DrawChart } from "./charts/DrawChart";
+import { GalleryChart } from "./gallery/GalleryChart";
+import { charts } from "./gallery/geometry";
 
 const Model = Schema.Struct({
   history: Schema.Array(SampleSchema),
@@ -13,7 +15,8 @@ const Model = Schema.Struct({
   mode: ModeSchema,
   channels: Schema.Array(ChannelSchema),
   motionEnabled: Schema.Boolean,
-  reducedMotion: Schema.Boolean
+  reducedMotion: Schema.Boolean,
+  gallerySeed: Schema.Number
 });
 type Model = typeof Model.Type;
 
@@ -28,7 +31,8 @@ export const Message = UiSchema.TaggedEnum({
   InjectSpike: {},
   InjectGap: {},
   Step: {},
-  Reset: {}
+  Reset: {},
+  UpdateGallery: {}
 });
 
 // Pure deterministic generator: initial seed and each timestamp determine the jitter.
@@ -59,9 +63,11 @@ export const Dashboard = Html.component({
     mode: "area",
     channels: ["a", "b"],
     motionEnabled: true,
-    reducedMotion: true
+    reducedMotion: true,
+    gallerySeed: 1
   }),
   update: {
+    UpdateGallery: ($) => $.evolve({ gallerySeed: $.model.gallerySeed + 1 }),
     Tick: ($) => $.model.running ? advance($.model) : $.model,
     ToggleRunning: ($) => $.evolve({ running: !$.model.running }),
     SetRange: ($, { range }) => $.evolve({ range }),
@@ -180,6 +186,17 @@ export const Dashboard = Html.component({
           h.div.class("control-row").children(h.div(h.strong("Sample stream"), h.small("Step manually, or reset the simulated history.")), h.div.class("button-group").children(button("Step", Message.Step()), button("Reset", Message.Reset()))),
           h.div.class("note").children(h.strong("Data integrity"), h.p("Recorded values are never changed by animation. Critical and missing readings snap immediately. Statistical bar geometry is decorative; labels and tables show actual values."))
         )
+      ),
+      h.section.class("gallery").attr("aria-label","Chart gallery").children(
+        h.div.class("panel-header gallery-heading").children(
+          h.div(h.div.class("eyebrow").children("04 / CHART GALLERY"),h.h2("Visualisation catalogue"),
+            h.p("16 additional chart types · synthetic dataset "+model.gallerySeed+" · same seed in both applications")),
+          button("Update all charts",Message.UpdateGallery())
+        ),
+        h.p.class("gallery-note").children("Hover over chart marks for values where available. Transitions are illustrative, not live readings; the control chart always updates immediately. Use Presentation motion above to disable animations."),
+        h.div.class("gallery-grid").children(...charts.map(([id,title,description])=>h.article.class("panel gallery-card").children(
+          h.h3(title),h.p(description),h.div.onMount(GalleryChart({id,seed:model.gallerySeed,animated})).children()
+        )))
       ),
       h.footer(h.span("D3 · Motion · Effect UI · TypeScript"), h.span("SVG rendering / Local simulation"))
     );

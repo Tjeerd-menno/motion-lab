@@ -24,3 +24,11 @@ pnpm build
 ```
 
 The React project is preserved under `apps/react`. Both examples use the same baseline data model and stylesheet, copied into each app so they remain standalone. Each has its own simulator and presentation adapter. Neither example requires a backend. The Effect UI API is experimental; its version is pinned. The new implementation has not been dependency-built or browser-tested in the authoring environment. No lockfile is fabricated; generate one on installation.
+
+## Chart gallery
+
+Both applications now contain the original monitoring dashboard (line, area, grouped bar and sparkline) plus 16 additional visualisations: horizontal bar, stacked bar, stacked area, step line, pie, donut, scatter, bubble, histogram, heatmap, radar, gauge, waterfall, box plot, energy spectrum and control chart.
+
+Scroll to the gallery and select **Update all charts**. Both apps use identical deterministic seeded synthetic data, so clicking the button the same number of times gives matching data. The existing presentation-motion toggle and OS reduced-motion setting apply to the gallery. Dataset changes interpolate presentation geometry over 450 ms; the control chart instead snaps to exact values. During animation, plotted geometry can depict intermediate illustrative values, not observations; tooltips on marks where provided use the target dataset. This gallery is not a validated measurement display.
+
+The shared-by-copy `src/gallery/geometry.ts` in each app uses D3 and generates typed SVG marks. React renders the marks declaratively; Effect UI uses a scoped Mount with standalone Motion and updates its own SVG subtree. Both cancel running animations on unmount or a subsequent update. The new gallery tests cover seeded data, interpolation, histogram boundaries, quartiles, waterfall totals and finite geometry for all 16 chart types; they require installed dependencies. These tests and production/browser builds have not been executed in the authoring environment.
