@@ -1,0 +1,146 @@
+/* Motion Lab theme contract. Override these tokens on a dashboard or chart host.
+   Semantic alert colours are deliberately independent of the categorical palette. */
+:root {
+  --font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --radius-panel: 14px;
+  --radius-control: 8px;
+  --chart-label-size: 11px;
+  --chart-gallery-label-size: 10px;
+  --chart-line-width: 2.3px;
+  --chart-spark-width: 1.7px;
+  --chart-gallery-line-width: 1.8px;
+  --chart-1: #42d9b2;
+  --chart-2: #93a9ff;
+  --chart-3: #efb76a;
+  --chart-4: #e794ba;
+  --chart-5: #73c7ed;
+  --background: #10151e;
+  --foreground: #e9eef6;
+  --panel: #171e29;
+  --border: #2a3545;
+  --muted: #a0aec0;
+  --accent: #42d9b2;
+  --danger: #ff8b89;
+  --grid: #303b4b;
+  --surface-subtle: #101721;
+  --surface-raised: #222c3b;
+  --surface-active: #344256;
+  --border-strong: #354256;
+  --success-surface: #142c29;
+  --success-border: #344d49;
+  --warning-text: #e1c287;
+  --danger-surface: #38252b;
+  --danger-border: #80494e;
+  --danger-foreground: #ffb5b4;
+  --switch-track: #394557;
+  --switch-active: #187b67;
+  --switch-thumb: #fff;
+  --chart-contrast: #10151e;
+  color-scheme: dark;
+}
+
+/* System mode follows the browser without JS listeners. Explicit modes win. */
+@media (prefers-color-scheme: light) {
+  :root:not(:has(.dashboard[data-theme="dark"])),
+  .dashboard[data-theme="system"] {
+    --background: #f3f6fa;
+    --foreground: #182332;
+    --panel: #fff;
+    --border: #d7dfe9;
+    --muted: #53647a;
+    --accent: #087b66;
+    --danger: #b42332;
+    --grid: #d4dce6;
+    --surface-subtle: #f0f3f8;
+    --surface-raised: #e8eef5;
+    --surface-active: #dce5f0;
+    --border-strong: #b8c5d6;
+    --success-surface: #e4f6ef;
+    --success-border: #95cbb9;
+    --warning-text: #805509;
+    --danger-surface: #fff0f1;
+    --danger-border: #d99aa0;
+    --danger-foreground: #a51f2d;
+    --switch-track: #8797aa;
+    --switch-active: #087b66;
+    --switch-thumb: #fff;
+    --chart-contrast: #fff;
+    --chart-1: #087b66;
+    --chart-2: #4356b6;
+    --chart-3: #9c6107;
+    --chart-4: #a63575;
+    --chart-5: #156e99;
+    color-scheme: light;
+  }
+}
+:root:has(.dashboard[data-theme="light"]),
+.dashboard[data-theme="light"] {
+  --background: #f3f6fa;
+  --foreground: #182332;
+  --panel: #fff;
+  --border: #d7dfe9;
+  --muted: #53647a;
+  --accent: #087b66;
+  --danger: #b42332;
+  --grid: #d4dce6;
+  --surface-subtle: #f0f3f8;
+  --surface-raised: #e8eef5;
+  --surface-active: #dce5f0;
+  --border-strong: #b8c5d6;
+  --success-surface: #e4f6ef;
+  --success-border: #95cbb9;
+  --warning-text: #805509;
+  --danger-surface: #fff0f1;
+  --danger-border: #d99aa0;
+  --danger-foreground: #a51f2d;
+  --switch-track: #8797aa;
+  --switch-active: #087b66;
+  --switch-thumb: #fff;
+  --chart-contrast: #fff;
+  --chart-1: #087b66;
+  --chart-2: #4356b6;
+  --chart-3: #9c6107;
+  --chart-4: #a63575;
+  --chart-5: #156e99;
+  color-scheme: light;
+}
+
+/* Independent palettes. light-dark() respects the inherited color-scheme. */
+[data-palette="violet"] {
+  --chart-1: light-dark(#6b38b6, #bd9cff);
+  --chart-2: light-dark(#176caa, #6bbcff);
+  --chart-3: light-dark(#a33f73, #f3a5cc);
+  --chart-4: light-dark(#167b65, #62d6b1);
+  --chart-5: light-dark(#94600a, #efb76a);
+}
+[data-palette="warm"] {
+  --chart-1: light-dark(#a64b13, #ffae72);
+  --chart-2: light-dark(#8f4c83, #e6a3d8);
+  --chart-3: light-dark(#80600b, #e9cd74);
+  --chart-4: light-dark(#38724c, #8bcea0);
+  --chart-5: light-dark(#365d9d, #9fbaff);
+}
+[data-palette="accessible"] {
+  --chart-1: light-dark(#006ca6, #56b4e9);
+  --chart-2: light-dark(#9e5d00, #e69f00);
+  --chart-3: light-dark(#007858, #009e73);
+  --chart-4: light-dark(#a23e78, #cc79a7);
+  --chart-5: light-dark(#574a0b, #f0e442);
+}
+
+/* Per-chart opt-in typography and stroke overrides. */
+.axis-label { font-size: var(--chart-label-size); }
+.gallery-svg text[font-size="10"] { font-size: var(--chart-gallery-label-size); }
+.chart-svg path[stroke-width="2.3"] { stroke-width: var(--chart-line-width); }
+.sparkline path[stroke-width="1.7"] { stroke-width: var(--chart-spark-width); }
+.gallery-svg path[stroke-width="1.8"] { stroke-width: var(--chart-gallery-line-width); }
+.theme-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin: 0 0 18px; padding: 12px 16px; }
+.theme-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.theme-group-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+.theme-swatches { display: flex; gap: 5px; align-items: center; margin-inline-start: auto; }
+.theme-swatches span { display: inline-block; width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--border-strong); }
+.theme-swatches span:nth-child(1) { background: var(--chart-1); }
+.theme-swatches span:nth-child(2) { background: var(--chart-2); }
+.theme-swatches span:nth-child(3) { background: var(--chart-3); }
+.theme-swatches span:nth-child(4) { background: var(--chart-4); }
+.theme-swatches span:nth-child(5) { background: var(--chart-5); }

@@ -1,6 +1,6 @@
 export const CHANNELS = [
-  { id: "a", label: "Detector A", color: "#42d9b2" },
-  { id: "b", label: "Detector B", color: "#93a9ff" },
+  { id: "a", label: "Detector A", color: "var(--chart-1)" },
+  { id: "b", label: "Detector B", color: "var(--chart-2)" },
 ] as const;
 
 export type ChannelId = (typeof CHANNELS)[number]["id"];

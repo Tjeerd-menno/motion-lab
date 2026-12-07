@@ -1,5 +1,7 @@
 import { useMemo, useState } from "react";
 import { Gallery } from "./gallery/Gallery";
+import { defaultTheme, themeModes, palettes, paletteLabels } from "./theme/settings";
+import type { ThemeMode, Palette } from "./theme/settings";
 import { motion, useReducedMotion } from "motion/react";
 import { Sparkline } from "./charts/Sparkline";
 import { ComparisonChart } from "./charts/ComparisonChart";
@@ -11,6 +13,8 @@ import { useSimulator } from "./data/useSimulator";
 
 export default function App() {
   const { history, running, setRunning, add, reset } = useSimulator();
+  const [theme, setTheme] = useState<ThemeMode>(defaultTheme.mode);
+  const [palette, setPalette] = useState<Palette>(defaultTheme.palette);
   const [range, setRange] = useState<RangeSeconds>(60);
   const [mode, setMode] = useState<ChartMode>("area");
   const [motionEnabled, setMotionEnabled] = useState(true);
@@ -25,7 +29,7 @@ export default function App() {
   const toggleChannel = (channel: ChannelId) => setChannels(current => current.includes(channel)
     ? current.length === 1 ? current : current.filter(c => c !== channel) : [...current, channel]);
 
-  return <main className="dashboard">
+  return <main className="dashboard" data-theme={theme} data-palette={palette}>
     <header className="page-header">
       <div><div className="eyebrow"><span className="brand-mark">◈</span> MOTION LAB <span className="slash">/</span> ENGINEERING DEMO</div>
         <h1>Activity monitoring<span className="title-dot">.</span></h1><p>Real-time data visualisation with D3 and Motion.</p></div>
@@ -34,6 +38,15 @@ export default function App() {
         <button className="button" onClick={() => setRunning(!running)}>{running ? "Ⅱ  Pause" : "▶  Resume"}</button>
       </div>
     </header>
+    <section className="panel theme-controls" aria-label="Appearance">
+      <div className="theme-group"><span className="theme-group-label">Theme</span><div className="segmented" role="group" aria-label="Theme mode">
+        {themeModes.map(mode => <button key={mode} type="button" className={theme===mode?"active":""} aria-pressed={theme===mode} onClick={()=>setTheme(mode)}>{mode}</button>)}
+      </div></div>
+      <div className="theme-group"><span className="theme-group-label">Palette</span><div className="segmented" role="group" aria-label="Chart palette">
+        {palettes.map(p => <button key={p} type="button" className={palette===p?"active":""} aria-pressed={palette===p} onClick={()=>setPalette(p)}>{paletteLabels[p]}</button>)}
+      </div></div>
+      <div className="theme-swatches" aria-hidden="true">{Array.from({length:5},(_,i)=><span key={i}/>)}</div>
+    </section>
     <section className="demo-notice"><span>SIMULATED DATA</span> Engineering example only · Not intended for clinical or safety monitoring.</section>
     {(critical || missing) && <div role="alert" className="alert">{critical && <strong>Threshold reached · latest measurement ≥ {LIMIT} MBq. </strong>}{missing && <strong>Missing detector measurement. </strong>}Latest values are displayed without viewport animation.</div>}
     <section className="metrics" aria-label="Latest measurements">

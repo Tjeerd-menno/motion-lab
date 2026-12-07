@@ -7,6 +7,9 @@ import { SampleSchema, RangeSchema, ModeSchema, ChannelSchema } from "./schemas"
 import { DrawChart } from "./charts/DrawChart";
 import { GalleryChart } from "./gallery/GalleryChart";
 import { charts } from "./gallery/geometry";
+import { defaultTheme, themeModes, palettes, paletteLabels } from "./theme/settings";
+const ThemeSchema = Schema.Literals(themeModes);
+const PaletteSchema = Schema.Literals(palettes);
 
 const Model = Schema.Struct({
   history: Schema.Array(SampleSchema),
@@ -16,7 +19,9 @@ const Model = Schema.Struct({
   channels: Schema.Array(ChannelSchema),
   motionEnabled: Schema.Boolean,
   reducedMotion: Schema.Boolean,
-  gallerySeed: Schema.Number
+  gallerySeed: Schema.Number,
+  theme: ThemeSchema,
+  palette: PaletteSchema
 });
 type Model = typeof Model.Type;
 
@@ -32,7 +37,9 @@ export const Message = UiSchema.TaggedEnum({
   InjectGap: {},
   Step: {},
   Reset: {},
-  UpdateGallery: {}
+  UpdateGallery: {},
+  SetTheme: { theme: ThemeSchema },
+  SetPalette: { palette: PaletteSchema }
 });
 
 // Pure deterministic generator: initial seed and each timestamp determine the jitter.
@@ -64,9 +71,13 @@ export const Dashboard = Html.component({
     channels: ["a", "b"],
     motionEnabled: true,
     reducedMotion: true,
-    gallerySeed: 1
+    gallerySeed: 1,
+    theme: defaultTheme.mode,
+    palette: defaultTheme.palette
   }),
   update: {
+    SetTheme: ($, { theme }) => $.evolve({ theme }),
+    SetPalette: ($, { palette }) => $.evolve({ palette }),
     UpdateGallery: ($) => $.evolve({ gallerySeed: $.model.gallerySeed + 1 }),
     Tick: ($) => $.model.running ? advance($.model) : $.model,
     ToggleRunning: ($) => $.evolve({ running: !$.model.running }),
@@ -102,7 +113,7 @@ export const Dashboard = Html.component({
     const button = (label: string, message: typeof Message.Type, className = "button") =>
       h.button.class(className).attr("type", "button").on("click", message).children(label);
 
-    return h.main.class("dashboard").children(
+    return h.main.class("dashboard").attr("data-theme", model.theme).attr("data-palette", model.palette).children(
       h.header.class("page-header").children(
         h.div(
           h.div.class("eyebrow").children(h.span.class("brand-mark").children("◈"), " MOTION LAB / EFFECT UI"),
@@ -113,6 +124,17 @@ export const Dashboard = Html.component({
           h.span.class("status-pill " + (model.running ? "live" : "paused")).children(model.running ? "● Live simulation" : "○ Paused"),
           button(model.running ? "Ⅱ Pause" : "▶ Resume", Message.ToggleRunning())
         )
+      ),
+      h.section.class("panel theme-controls").attr("aria-label","Appearance").children(
+        h.div.class("theme-group").children(h.span.class("theme-group-label").children("Theme"),
+          h.div.class("segmented").attr("role","group").attr("aria-label","Theme mode").children(
+            ...themeModes.map(theme=>h.button.class(model.theme===theme?"active":"").attr("type","button").attr("aria-pressed",String(model.theme===theme)).on("click",Message.SetTheme({theme})).children(theme))
+          )),
+        h.div.class("theme-group").children(h.span.class("theme-group-label").children("Palette"),
+          h.div.class("segmented").attr("role","group").attr("aria-label","Chart palette").children(
+            ...palettes.map(palette=>h.button.class(model.palette===palette?"active":"").attr("type","button").attr("aria-pressed",String(model.palette===palette)).on("click",Message.SetPalette({palette})).children(paletteLabels[palette]))
+          )),
+        h.div.class("theme-swatches").attr("aria-hidden","true").children(...Array.from({length:5},()=>h.span()))
       ),
       h.div.class("demo-notice").children(h.span("SIMULATED DATA"), "Engineering example only · Not intended for clinical or safety monitoring."),
       critical || missing ? h.div.class("alert").attr("role", "alert").children(

@@ -27,8 +27,8 @@ export type Dataset = readonly number[];
 export type Mark = { key:string; tag:"line"|"rect"|"circle"|"path"|"text"; attrs:Record<string,string|number>; text?:string; title?:string };
 export const W=360,H=208;
 const L=42,R=342,T=16,B=172;
-const colors=["#42d9b2","#93a9ff","#efb76a","#e794ba","#73c7ed"];
-const muted="#9baabd",grid="#303b4b",danger="#ff8b89";
+const colors=["var(--chart-1)","var(--chart-2)","var(--chart-3)","var(--chart-4)","var(--chart-5)"];
+const muted="var(--muted)",grid="var(--grid)",danger="var(--danger)";
 const fmt=(v:number)=>v.toFixed(1);
 export function dataset(seed:number):number[]{
   let state=(seed+1)>>>0;
@@ -115,8 +115,8 @@ export function scene(id:ChartId,values:Dataset,target:Dataset=values):Mark[]{
       const arcs=arc<PieArcDatum<number>>().innerRadius(id==="donut"?46:0).outerRadius(76);
       const slices=pie<number>().sort(null)(Array.from({length:5},(_,i)=>10+40*n(i)));
       const actual=Array.from({length:5},(_,i)=>10+40*a(i)),sum=actual.reduce((s,v)=>s+v,0);
-      slices.forEach((s,i)=>{const d=arcs(s);if(d)put("path","slice"+i,{d,transform:"translate(106 94)",fill:colors[i],stroke:"#171e29","stroke-width":2},undefined,"Component "+(i+1)+": "+fmt(actual[i]/sum*100)+"%");rect("sw"+i,207,36+i*25,10,10,colors[i]);txt("leg"+i,223,45+i*25,"C"+(i+1)+" · "+fmt(actual[i]/sum*100)+"%","start");});
-      if(id==="donut"){txt("total",106,92,fmt(sum),"middle","#e9eef6",20);txt("caption",106,108,"TOTAL");}break;
+      slices.forEach((s,i)=>{const d=arcs(s);if(d)put("path","slice"+i,{d,transform:"translate(106 94)",fill:colors[i],stroke:"var(--panel)","stroke-width":2},undefined,"Component "+(i+1)+": "+fmt(actual[i]/sum*100)+"%");rect("sw"+i,207,36+i*25,10,10,colors[i]);txt("leg"+i,223,45+i*25,"C"+(i+1)+" · "+fmt(actual[i]/sum*100)+"%","start");});
+      if(id==="donut"){txt("total",106,92,fmt(sum),"middle","var(--foreground)",20);txt("caption",106,108,"TOTAL");}break;
     }
     case "scatter":
     case "bubble":{
@@ -149,7 +149,7 @@ export function scene(id:ChartId,values:Dataset,target:Dataset=values):Mark[]{
       const d=(startAngle:number,endAngle:number)=>g({startAngle,endAngle})??"";
       put("path","track",{d:d(-Math.PI/2,Math.PI/2),transform:"translate(180 119)",fill:grid});
       put("path","value",{d:d(-Math.PI/2,-Math.PI/2+Math.PI*n(0)),transform:"translate(180 119)",fill:colors[0]},undefined,fmt(100*a(0))+"%");
-      txt("valueText",180,111,fmt(100*a(0))+"%","middle","#e9eef6",27);txt("g0",99,137,"0");txt("g100",261,137,"100");txt("cap",180,156,"UTILISATION");break;
+      txt("valueText",180,111,fmt(100*a(0))+"%","middle","var(--foreground)",27);txt("g0",99,137,"0");txt("g100",261,137,"100");txt("cap",180,156,"UTILISATION");break;
     }
     case "waterfall":{
       const source=(d:Dataset)=>[45+20*d[0],12+15*d[1],-8-15*d[2],7+10*d[3],-10-10*d[4]];
@@ -166,7 +166,7 @@ export function scene(id:ChartId,values:Dataset,target:Dataset=values):Mark[]{
       x.domain().forEach((label,i)=>{const read=(d:Dataset)=>Array.from({length:20},(_,j)=>10+i*8+55*d[i*20+j]);
         const s=boxSummary(read(values))!,actual=boxSummary(read(target))!,xx=x(label)!,w=x.bandwidth(),cx=xx+w/2;
         ln("whisker"+i,cx,y(s.low),cx,y(s.high),colors[i]);ln("low"+i,xx,y(s.low),xx+w,y(s.low),colors[i]);ln("high"+i,xx,y(s.high),xx+w,y(s.high),colors[i]);
-        rect("box"+i,xx,y(s.q3),w,y(s.q1)-y(s.q3),colors[i],label+" Q1 "+fmt(actual.q1)+", median "+fmt(actual.median)+", Q3 "+fmt(actual.q3));ln("median"+i,xx,y(s.median),xx+w,y(s.median),"#10151e");
+        rect("box"+i,xx,y(s.q3),w,y(s.q1)-y(s.q3),colors[i],label+" Q1 "+fmt(actual.q1)+", median "+fmt(actual.median)+", Q3 "+fmt(actual.q3));ln("median"+i,xx,y(s.median),xx+w,y(s.median),"var(--chart-contrast)");
         s.outliers.forEach((v,j)=>dot("outlier"+i+"-"+j,cx,y(v),2.5,colors[i]));txt("label"+i,cx,B+17,label);
       });break;
     }
