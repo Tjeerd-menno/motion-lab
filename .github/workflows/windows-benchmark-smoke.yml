@@ -24,7 +24,11 @@ jobs:
         with:
           node-version: '24.22.3'
       - uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa # v4
+        with:
+          standalone: true
       - name: Install locked dependencies and run tests
+        env:
+          MOTION_LAB_EXPECT_NATIVE_PNPM: '1'
         run: |
           pnpm install --frozen-lockfile
           pnpm test

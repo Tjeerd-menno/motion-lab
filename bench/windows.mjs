@@ -7,6 +7,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { distribution, trialMetrics } from "./metrics.mjs";
+import { pnpmCommand } from "./pnpm.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const variants = ["react", "effect-ui"];
@@ -30,8 +31,8 @@ function checked(program, args, options = {}) {
   return run.stdout?.trim();
 }
 function pnpm(args, env = process.env) {
-  if (!process.env.npm_execpath) throw new Error("Start this command with pnpm benchmark:windows.");
-  checked(process.execPath, [process.env.npm_execpath, ...args], { stdio: "inherit", env });
+  const [program, ...commandArgs] = pnpmCommand(process.env.npm_execpath, process.execPath, args);
+  checked(program, commandArgs, { stdio: "inherit", env });
 }
 async function receipt(dir, file, child, phaseTimeout) {
   const deadline = performance.now() + phaseTimeout;
