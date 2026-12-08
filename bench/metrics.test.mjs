@@ -4,7 +4,7 @@ import { distribution, percentile, trialMetrics } from "./metrics.mjs";
 
 const fixture = () => ({
   launchAt: 1000,
-  ready: { atUnixMs: 1350, data: { galleryCount: 16 } },
+  ready: { atUnixMs: 1350, data: { title: "React", galleryCount: 16 } },
   memory: { runtimeVersion: "1.2.3.4", processes: [
     { kind: "host", privateBytes: 16 * 2 ** 20 },
     { kind: "webview2", privateBytes: 64 * 2 ** 20 },
@@ -13,7 +13,8 @@ const fixture = () => ({
   complete: { data: { finalSeed: 3, updateFrames: [
     Array(40).fill(17), [...Array(39).fill(17), 90]
   ] } },
-  expectedUpdates: 2
+  expectedUpdates: 2,
+  expectedTitle: "React"
 });
 
 test("nearest-rank percentile and median/spread", () => {
@@ -39,4 +40,10 @@ test("reject a truncated workload", () => {
   const trial = fixture();
   trial.complete.data.updateFrames[0].splice(10);
   assert.throws(() => trialMetrics(trial), /Incomplete animation/);
+});
+
+test("reject the other frontend bundled under a variant's name", () => {
+  const trial = fixture();
+  trial.ready.data.title = "Effect UI";
+  assert.throws(() => trialMetrics(trial), /wrong frontend/);
 });

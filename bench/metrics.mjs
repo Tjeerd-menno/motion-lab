@@ -13,7 +13,10 @@ export function distribution(values) {
   return { min: percentile(values, 0), median, max: percentile(values, 1) };
 }
 
-export function trialMetrics({ launchAt, ready, memory, complete, expectedUpdates }) {
+export function trialMetrics({ launchAt, ready, memory, complete, expectedUpdates, expectedTitle }) {
+  if (ready.data.title !== expectedTitle) {
+    throw new Error(`Loaded the wrong frontend: expected "${expectedTitle}", got "${ready.data.title}".`);
+  }
   const startupMs = ready.atUnixMs - launchAt;
   if (!Number.isFinite(startupMs) || startupMs < 0 || ready.data.galleryCount !== 16) {
     throw new Error("Startup receipt is invalid; expected a ready dashboard with 16 gallery charts.");

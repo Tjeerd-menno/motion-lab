@@ -15,7 +15,7 @@ pnpm benchmark:windows
 
 This does five launches per variant in alternating pair order, with a fresh WebView2 profile for each process, 60 seconds of idle time and eight gallery updates per launch. Allow about 12 minutes **after** the initial builds. Don't interact with the app during the run. It's a fresh process/profile benchmark, not a cold OS or disk-cache benchmark.
 
-For a short smoke run: `pnpm benchmark:windows --runs 1 --idle-seconds 2 --updates 2`. For build-only: `pnpm benchmark:windows --build-only`. To reuse binaries from the same clean Git revision: `pnpm benchmark:windows --skip-build`.
+For a short functionality check: `pnpm benchmark:windows --smoke --runs 1 --idle-seconds 2 --updates 2`. Smoke mode allows reduced motion, labels the resulting report as smoke-only, and never requires changing the host’s accessibility settings. Use the normal command for performance measurements. For build-only: `pnpm benchmark:windows --build-only`. To reuse binaries from the same clean Git revision: `pnpm benchmark:windows --skip-build`.
 
 ## Read the results
 

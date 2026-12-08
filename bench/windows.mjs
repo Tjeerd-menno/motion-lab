@@ -10,6 +10,7 @@ import { distribution, trialMetrics } from "./metrics.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const variants = ["react", "effect-ui"];
+const titles = { react: "Motion Lab | D3 + Motion", "effect-ui": "Motion Lab | Effect UI" };
 const benchDir = join(root, "bench-results");
 const binDir = join(benchDir, "bin");
 const imageName = "motion-lab-bench.exe";
@@ -49,13 +50,14 @@ async function receipt(dir, file, child, phaseTimeout) {
   }
   throw new Error(`Timed out waiting for ${file} (see ${dir}).`);
 }
-async function runTrial(variant, suiteDir, idleSeconds, updates) {
+async function runTrial(variant, suiteDir, idleSeconds, updates, smoke) {
   const dir = await mkdtemp(join(suiteDir, `${variant}-`));
   const profile = join(dir, "webview");
   const env = {
     ...process.env,
     MOTION_LAB_TRIAL_DIR: dir,
     MOTION_LAB_UPDATES: String(updates),
+    MOTION_LAB_SMOKE: smoke ? "1" : "0",
     WEBVIEW2_USER_DATA_FOLDER: profile
   };
   const stdout = createWriteStream(join(dir, "app.stdout.log"));
@@ -76,7 +78,7 @@ async function runTrial(variant, suiteDir, idleSeconds, updates) {
     await writeFile(join(dir, "memory.json"), JSON.stringify(memory, null, 2));
     await writeFile(join(dir, "start"), "");
     const complete = await receipt(dir, "complete.json", child, updates * 2000 + 15_000);
-    const metrics = trialMetrics({ launchAt, ready, memory, complete, expectedUpdates: updates });
+    const metrics = trialMetrics({ launchAt, ready, memory, complete, expectedUpdates: updates, expectedTitle: titles[variant] });
     const row = { variant, dir, launchAt, ready: ready.data, runtimeVersion: memory.runtimeVersion, ...metrics };
     await writeFile(join(dir, "trial.json"), JSON.stringify(row, null, 2));
     console.log(`${variant}: ${metrics.startupMs} ms startup, ${metrics.idlePrivateMiB.toFixed(1)} MiB private, ${metrics.frameIntervalP95Ms.toFixed(2)} ms p95 frame interval`);
@@ -94,12 +96,13 @@ async function main() {
     runs: { type: "string", default: "5" },
     "idle-seconds": { type: "string", default: "60" },
     updates: { type: "string", default: "8" },
+    smoke: { type: "boolean" },
     "skip-build": { type: "boolean" },
     "build-only": { type: "boolean" },
     help: { type: "boolean" }
   } });
   if (values.help) {
-    console.log("pnpm benchmark:windows [--runs 5] [--idle-seconds 60] [--updates 8] [--build-only | --skip-build]");
+    console.log("pnpm benchmark:windows [--runs 5] [--idle-seconds 60] [--updates 8] [--smoke] [--build-only | --skip-build]");
     return;
   }
   if (process.platform !== "win32" || arch() !== "x64") {
@@ -133,15 +136,17 @@ async function main() {
   await Promise.all(variants.map((variant) => access(executable(variant))));
   const suiteDir = await mkdtemp(join(benchDir, "run-"));
   console.log(`Run directory: ${suiteDir}`);
+  const smoke = Boolean(values.smoke);
+  if (smoke) console.log("Smoke run only: do not use these numbers for performance comparisons.");
   const trials = [];
   for (let pair = 0; pair < runs; pair++) {
     for (const variant of pair % 2 ? [...variants].reverse() : variants) {
-      trials.push(await runTrial(variant, suiteDir, idleSeconds, updates));
+      trials.push(await runTrial(variant, suiteDir, idleSeconds, updates, smoke));
     }
   }
-  const environmentKey = (row) => JSON.stringify([row.runtimeVersion, row.ready.viewport, row.ready.userAgent]);
+  const environmentKey = (row) => JSON.stringify([row.runtimeVersion, row.ready.viewport, row.ready.userAgent, row.ready.reducedMotion]);
   if (trials.some((row) => environmentKey(row) !== environmentKey(trials[0]))) {
-    throw new Error("WebView2 version, viewport or DPR changed; do not compare this suite.");
+    throw new Error("WebView2 version, viewport, DPI or motion preference changed; do not compare this suite.");
   }
   const summary = Object.fromEntries(variants.map((variant) => {
     const rows = trials.filter((row) => row.variant === variant);
@@ -153,6 +158,7 @@ async function main() {
   const report = {
     build, windowsRelease: release(), cpu: cpus()[0]?.model, systemRamBytes: totalmem(),
     webview2Version: trials[0].runtimeVersion, viewport: trials[0].ready.viewport,
+    smoke, reducedMotion: trials[0].ready.reducedMotion,
     runsPerVariant: runs, idleSeconds, updates, summary, trials
   };
   const reportPath = join(suiteDir, "report.json");

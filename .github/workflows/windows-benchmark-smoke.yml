@@ -30,7 +30,7 @@ jobs:
           pnpm test
           pnpm test:benchmark
       - name: Build and launch both release variants
-        run: pnpm benchmark:windows --runs 1 --idle-seconds 2 --updates 2
+        run: pnpm benchmark:windows --smoke --runs 1 --idle-seconds 2 --updates 2
       - name: Collect smoke diagnostics
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

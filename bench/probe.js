@@ -27,7 +27,9 @@
       "all 16 gallery SVGs and the Pause control"
     );
     checkVisible();
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const { updates: count, smoke } = await invoke("bench_settings");
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reducedMotion && !smoke) {
       throw new Error("Enable Windows animation effects before measuring animation.");
     }
     if (gallerySeed() !== 1) throw new Error("Expected the gallery to start at seed 1.");
@@ -36,13 +38,14 @@
     await twoFrames();
     // Includes a verified action and two frame callbacks; it is not first paint.
     await event("ready", {
+      title: document.title,
+      reducedMotion,
       userAgent: navigator.userAgent,
       viewport: [innerWidth, innerHeight, devicePixelRatio],
       galleryCount: document.querySelectorAll(".gallery-svg").length
     });
 
     await invoke("bench_wait_for_start");
-    const count = await invoke("bench_updates");
     document.querySelector(".gallery").scrollIntoView({ block: "start", behavior: "instant" });
     await twoFrames();
     const updateFrames = [];

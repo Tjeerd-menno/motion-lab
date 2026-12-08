@@ -8,11 +8,12 @@ use tauri::{State, WebviewUrl, WebviewWindowBuilder};
 struct Trial {
     output: PathBuf,
     updates: u32,
+    smoke: bool,
 }
 
 #[tauri::command]
-fn bench_updates(trial: State<'_, Trial>) -> u32 {
-    trial.updates
+fn bench_settings(trial: State<'_, Trial>) -> Value {
+    json!({ "updates": trial.updates, "smoke": trial.smoke })
 }
 
 #[tauri::command]
@@ -63,10 +64,12 @@ fn main() {
         .filter(|value| (1..=30).contains(value))
         .unwrap_or(8);
 
+    let smoke = std::env::var("MOTION_LAB_SMOKE").as_deref() == Ok("1");
+
     tauri::Builder::default()
-        .manage(Trial { output, updates })
+        .manage(Trial { output, updates, smoke })
         .invoke_handler(tauri::generate_handler![
-            bench_updates,
+            bench_settings,
             bench_event,
             bench_wait_for_start
         ])
