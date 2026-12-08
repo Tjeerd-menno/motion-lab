@@ -42,8 +42,12 @@ export const Message = UiSchema.TaggedEnum({
   SetPalette: { palette: PaletteSchema }
 });
 
-// Pure deterministic generator: initial seed and each timestamp determine the jitter.
 // No Date.now or Math.random in update/view.
+function ariaBoolean(value: boolean): "true" | "false" {
+  return value ? "true" : "false";
+}
+
+// Pure deterministic generator: initial seed and each timestamp determine the jitter.
 function randomFor(seed: number) {
   let state = seed >>> 0;
   return () => {
@@ -128,11 +132,11 @@ export const Dashboard = Html.component({
       h.section.class("panel theme-controls").attr("aria-label","Appearance").children(
         h.div.class("theme-group").children(h.span.class("theme-group-label").children("Theme"),
           h.div.class("segmented").attr("role","group").attr("aria-label","Theme mode").children(
-            ...themeModes.map(theme=>h.button.class(model.theme===theme?"active":"").attr("type","button").attr("aria-pressed",String(model.theme===theme)).on("click",Message.SetTheme({theme})).children(theme))
+            ...themeModes.map(theme=>h.button.class(model.theme===theme?"active":"").attr("type","button").attr("aria-pressed",ariaBoolean(model.theme===theme)).on("click",Message.SetTheme({theme})).children(theme))
           )),
         h.div.class("theme-group").children(h.span.class("theme-group-label").children("Palette"),
           h.div.class("segmented").attr("role","group").attr("aria-label","Chart palette").children(
-            ...palettes.map(palette=>h.button.class(model.palette===palette?"active":"").attr("type","button").attr("aria-pressed",String(model.palette===palette)).on("click",Message.SetPalette({palette})).children(paletteLabels[palette]))
+            ...palettes.map(palette=>h.button.class(model.palette===palette?"active":"").attr("type","button").attr("aria-pressed",ariaBoolean(model.palette===palette)).on("click",Message.SetPalette({palette})).children(paletteLabels[palette]))
           )),
         h.div.class("theme-swatches").attr("aria-hidden","true").children(...Array.from({length:5},()=>h.span()))
       ),
@@ -169,15 +173,15 @@ export const Dashboard = Html.component({
           h.div(h.div.class("eyebrow").children("01 / TIME SERIES"), h.h2("Activity trend"), h.p("Two detectors · 1 Hz simulated stream · simulated UTC")),
           h.div.class("chart-controls").children(
             h.div.class("segmented").attr("role", "group").attr("aria-label", "Chart mode").children(
-              ...(["line", "area"] as const).map(mode => h.button.class(model.mode === mode ? "active" : "").attr("aria-pressed", String(model.mode === mode)).on("click", Message.SetMode({ mode })).children(mode))
+              ...(["line", "area"] as const).map(mode => h.button.class(model.mode === mode ? "active" : "").attr("aria-pressed", ariaBoolean(model.mode === mode)).on("click", Message.SetMode({ mode })).children(mode))
             ),
             h.div.class("segmented").attr("role", "group").attr("aria-label", "Time window").children(
-              ...([30, 60, 120] as const).map(range => h.button.class(model.range === range ? "active" : "").attr("aria-pressed", String(model.range === range)).on("click", Message.SetRange({ range })).children(range + "s"))
+              ...([30, 60, 120] as const).map(range => h.button.class(model.range === range ? "active" : "").attr("aria-pressed", ariaBoolean(model.range === range)).on("click", Message.SetRange({ range })).children(range + "s"))
             )
           )
         ),
         h.div.class("legend").children(
-          ...CHANNELS.map(c => h.button.class("legend-item" + (model.channels.includes(c.id) ? "" : " muted")).attr("aria-pressed", String(model.channels.includes(c.id))).on("click", Message.ToggleChannel({ channel: c.id })).children(dot(c.color), c.label)),
+          ...CHANNELS.map(c => h.button.class("legend-item" + (model.channels.includes(c.id) ? "" : " muted")).attr("aria-pressed", ariaBoolean(model.channels.includes(c.id))).on("click", Message.ToggleChannel({ channel: c.id })).children(dot(c.color), c.label)),
           h.span.class("limit-legend").children(h.span(), "Threshold")
         ),
         h.div.class("time-series").onMount(DrawChart({ ...chartArgs, kind: "trend" })).children()
@@ -201,7 +205,7 @@ export const Dashboard = Html.component({
           h.p("Explore updates, missing data and motion behaviour."),
           h.div.class("control-row").children(
             h.div(h.strong("Presentation motion"), h.small(model.reducedMotion ? "OS reduced-motion preference overrides this setting." : "Animate viewport scrolling and chart transitions.")),
-            h.button.class("switch" + (model.motionEnabled ? " on" : "")).attr("role", "switch").attr("aria-checked", String(model.motionEnabled)).attr("aria-label", "Presentation motion").on("click", Message.ToggleMotion()).children(h.span())
+            h.button.class("switch" + (model.motionEnabled ? " on" : "")).attr("role", "switch").attr("aria-checked", ariaBoolean(model.motionEnabled)).attr("aria-label", "Presentation motion").on("click", Message.ToggleMotion()).children(h.span())
           ),
           h.div.class("control-row").children(h.div(h.strong("Threshold violation"), h.small("Inject a 104 MBq reading on detector A.")), button("Inject spike", Message.InjectSpike(), "button danger-button")),
           h.div.class("control-row").children(h.div(h.strong("Missing measurement"), h.small("Insert a null value to break the plotted line.")), button("Inject gap", Message.InjectGap())),

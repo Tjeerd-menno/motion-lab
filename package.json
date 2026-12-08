@@ -6,9 +6,15 @@
     "dev:react": "pnpm --filter ./apps/react dev",
     "dev:effect": "pnpm --filter ./apps/effect-ui dev",
     "build": "pnpm -r build",
-    "test": "pnpm -r test"
+    "test": "pnpm -r test",
+    "benchmark:windows": "node bench/windows.mjs",
+    "test:benchmark": "node --test bench/*.test.mjs"
   },
   "engines": {
     "node": ">=22.19.0"
+  },
+  "packageManager": "pnpm@11.25.0",
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.0"
   }
 }

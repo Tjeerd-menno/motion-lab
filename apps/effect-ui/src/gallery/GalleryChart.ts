@@ -30,7 +30,7 @@ function createGalleryChart(host: HTMLDivElement, id: ChartId, seed: number) {
       for(const [k,v] of Object.entries(mark.attrs))el.setAttribute(k,String(v));
       if(mark.text!==undefined){if(el.textContent!==mark.text)el.textContent=mark.text;}
       if(mark.title!==undefined){
-        let title=el.querySelector("title");
+        let title=el.querySelector<SVGTitleElement>("title");
         if(!title){title=document.createElementNS(ns,"title");el.append(title);}
         if(title.textContent!==mark.title)title.textContent=mark.title;
       }
